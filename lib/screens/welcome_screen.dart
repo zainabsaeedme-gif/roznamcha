@@ -10,10 +10,11 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Theme.of(context) walks up the tree to the MaterialApp and gives you
+    // Theme.of(context) walks up the tree to the MaterialApp and gives youu
     // its colours and text styles. Never write a colour or a size by hand
     // when the theme already has it.
     final colors = Theme.of(context).colorScheme;
+   final text = Theme.of(context).textTheme;
     return Scaffold(
       // SafeArea keeps the content away from the notch and the status bar.
       body: SafeArea(
@@ -25,6 +26,7 @@ class WelcomeScreen extends StatelessWidget {
               // TODO 6: Put a `const Spacer()` here, and another one just
               // above the button's Row, so the button sits at the bottom and
               // the rest is centred.
+              const Spacer(),
               // A Stack draws its children on top of each other: the circle
               // first, then whatever comes next.
               Stack(
@@ -43,7 +45,7 @@ class WelcomeScreen extends StatelessWidget {
                   // 'assets/images/welcome.png', width 180 and height 180.
                   // Then list the file under `assets:` in pubspec.yaml, or the
                   // app can't find it.
-                  const SizedBox(width: 180, height: 180, child: Placeholder()),
+                  Image.asset('assets/images/welcome.png', width: 180, height: 180),
                 ],
               ),
               const SizedBox(height: 32),
@@ -54,24 +56,71 @@ class WelcomeScreen extends StatelessWidget {
               // `colors.primary`; a `SizedBox(height: 8)`; then the greeting
               // 'Assalam o Alaikum! Keep a diary of your days.' in
               // `text.bodyLarge`, in `colors.onSurfaceVariant`.
-              const Placeholder(fallbackHeight: 96),
+              Text(
+  'Roznamcha',
+  textAlign: TextAlign.center,
+    style: text.displaySmall?.copyWith(
+    fontWeight: FontWeight.bold,
+    color: colors.primary,
+  ),
+),
+const SizedBox(height: 8),
+Text(
+  'Assalam o Alaikum! Keep a diary of your days.',
+  textAlign: TextAlign.center,
+    style: text.bodyLarge?.copyWith(
+    color: colors.onSurfaceVariant,
+  ),
+),
               const SizedBox(height: 24),
               // TODO 4: Replace the Placeholder with a Row of three FeatureItem
               // widgets (see the bottom of this file), each wrapped in an
               // Expanded so the three share the width equally:
               // Icons.edit_note 'Write', Icons.mood 'Mood', Icons.lock_outline
               // 'Private'.
-              const Placeholder(fallbackHeight: 56),
+              Row(
+                children: [Expanded(
+  child: FeatureItem(
+    Icons.edit_note,
+    'Write',
+  ),
+), // Expanded
+Expanded(
+  child: FeatureItem(
+    Icons.mood,
+    'Mood',
+  ),
+), // Expanded
+Expanded(
+  child: FeatureItem(
+    Icons.lock_outline,
+    'Private',
+  ),
+), // Expanded
+],
+  ),
               // TODO 5: Replace the Placeholder with the 'Get started' button:
+            const Spacer(), 
               // a FilledButton whose onPressed is an empty function, `() {}`,
               // inside a Row and an Expanded, so it fills the width.
-              const Placeholder(fallbackHeight: 40),
+              // TODO 5: Replace the Placeholder with the 'Get started' button
+Row(
+  children: [
+    Expanded(
+      child: FilledButton(
+        onPressed: () {},
+  child: const Text('Get started')
+      ),
+    ),
+    
             ],
           ),
+          ],
         ),
       ),
-    );
-  }
+), // SafeArea
+);
+}
 }
 
 /// One small feature: an icon above a label. Composition: the screen is
@@ -85,12 +134,12 @@ class FeatureItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Icon(icon, size: 32, color: colors.primary),
-        const SizedBox(height: 4),
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-      ],
-    );
+   return Column(
+  children: [
+    Icon(icon, size: 32, color: colors.primary),
+    const SizedBox(height: 4),
+    Text(label, style: Theme.of(context).textTheme.labelLarge),
+  ],
+);
   }
 }
