@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'add_entry_screen.dart';
 import 'entry_detail_screen.dart'; 
+import 'add_entry_screen.dart';
 import '../entry.dart';
 import '../entry_queries.dart';
 import '../sample_entries.dart';
@@ -41,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
   /// Opens the add screen.
   void _openAddEntry() {
-        Navigator.push(
+       Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (context) => AddEntryScreen(
@@ -53,6 +53,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+    // TODO 6: Push the add screen the same way. Its constructor takes a
+    // callback, `onSave`: the add screen calls it with the new entry. Pass a
+    // function that takes `(entry)` and adds it to `_entries` inside
+    // `setState`, so the list builds again with the new entry in it. Import
+    // add_entry_screen.dart.
   }
 
   /// Builds the part of the screen that shows the [visible] entries.
@@ -173,5 +178,5 @@ class _HomeScreenState extends State<HomeScreen> {
         child: const Icon(Icons.add),
       ),
     );
-  }
-}  
+    }
+    }
