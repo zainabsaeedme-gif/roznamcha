@@ -13,7 +13,8 @@ List<Entry> searchEntries(List<Entry> entries, String query) {
   // return a new list with only the entries whose title, in lower case,
   // contains it: `where` keeps the items that pass a test, `contains` is the
   // test, and `toList` makes the list. Replace the `return` line below.
-  return entries;
+ final q = query.trim().toLowerCase();
+return entries.where((e) => e.title.toLowerCase().contains(q)).toList();
 }
 
 /// Returns a new list with the same entries in the given [order].
@@ -27,5 +28,16 @@ List<Entry> sortEntries(List<Entry> entries, SortOrder order) {
   // `b` with `a`), and by `title` in lower case for `titleAToZ`. A `switch`
   // on `order` needs a case for each of the three values. Return the copy.
   // Replace the `return` line below.
-  return entries;
+  final sorted = [...entries];
+  sorted.sort((a, b) {
+    switch (order) {
+      case SortOrder.newestFirst:
+        return b.date.compareTo(a.date);
+      case SortOrder.oldestFirst:
+        return a.date.compareTo(b.date);
+      case SortOrder.titleAToZ:
+        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    }
+  });
+  return sorted;
 }

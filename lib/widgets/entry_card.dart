@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'mood_icon.dart';
 import '../entry.dart';
 
 /// One entry in the home screen's list: a Card with a ListTile inside.
@@ -31,6 +31,9 @@ class EntryCard extends StatelessWidget {
         // `subtitle`, a Text with `formatDate(entry.date)`; and `trailing`,
         // a Text with `entry.mood.label`. `moodIcon` is in mood_icon.dart, in
         // this folder: import it.
+        leading: Icon(moodIcon(entry.mood)),
+        subtitle: Text(formatDate(entry.date)),
+        trailing: Text(entry.mood.label),
         title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         onTap: onTap,
       ),
