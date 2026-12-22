@@ -60,3 +60,6 @@ The weather comes from Open-Meteo (https://open-meteo.com/), which is free for a
 ## Next weeks
 
 Keep this repo. Each handout tells you how to add that week's starter files to it, the same way.
+## Screenshot
+
+![Weather app](screenshot.png)
