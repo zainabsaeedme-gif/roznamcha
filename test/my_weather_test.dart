@@ -30,4 +30,30 @@ void main() {
   // to open the weather service's address for your own city in a browser.
   // Copy the whole response into your test, and check that `fromJson` gives
   // the temperature and the unit that you can read in it.
+  test('Multan weather test, 21 Dec 2026', () {
+    const text = '''{
+  "latitude": 30.193321,
+  "longitude": 71.47369,
+  "generationtime_ms": 0.0162124633789063,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 128,
+  "current_units": {
+    "time": "iso8601",
+    "interval": "seconds",
+    "temperature_2m": "°C"
+  },
+  "current": {
+    "time": "2026-12-21T08:45",
+    "interval": 900,
+    "temperature_2m": 19.6
+  }
+}''';
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    final weather = Weather.fromJson(json);
+    expect(weather.temperature, 19.6);
+    expect(weather.unit, '°C');
+  });
+
 }
