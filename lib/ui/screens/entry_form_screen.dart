@@ -73,6 +73,23 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       // `widget.entry` into a local variable first, so Dart can promote it,
       // as app_flow.dart does with the name.)
       // `Navigator.pop` takes this screen off the stack.
+      
+      final title = _titleController.text.trim();
+      final body = _bodyController.text.trim();
+      final entry = widget.entry;
+      if (entry == null) {
+        widget.notifier.add(title: title, body: body, mood: _mood);
+      } else {
+        widget.notifier.update(
+          Entry(
+            id: entry.id,
+            title: title,
+            body: body,
+            date: entry.date,
+            mood: _mood,
+          ),
+        );
+      }
       Navigator.pop(context);
     }
   }

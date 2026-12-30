@@ -77,12 +77,12 @@ class EntriesNotifier extends ChangeNotifier {
     // Otherwise put `changed` at that index of `_entries`, and do steps 2
     // and 3 as `add` does: save, then tell the listeners.
     final index = _entries.indexWhere((entry) => entry.id == changed.id);
-if (index == -1) {
-  return;
-}
-_entries[index] = changed;
-_repository.save(_entries);
-notifyListeners();
+    if (index == -1) {
+      return;
+    }
+    _entries[index] = changed;
+    _repository.save(_entries);
+    notifyListeners();
   }
 
   /// Removes the entry with this [id].
@@ -91,8 +91,8 @@ notifyListeners();
     // `_entries.removeWhere((entry) => entry.id == id)`. Then do steps 2 and
     // 3 as `add` does: save, then tell the listeners.
     _entries.removeWhere((entry) => entry.id == id);
-_repository.save(_entries);
-notifyListeners();
+    _repository.save(_entries);
+    notifyListeners();
   }
 
   /// The next free id: one more than the largest id in use, or 1 for the
