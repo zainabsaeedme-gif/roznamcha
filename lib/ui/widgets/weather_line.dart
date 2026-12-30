@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../weather.dart';
-import '../weather_api.dart';
+import '../../data/weather.dart';
+import '../../data/weather_api.dart';
 
 /// The line under the greeting that shows the current temperature.
 ///
@@ -38,12 +38,11 @@ class _WeatherLineState extends State<WeatherLine> {
 
   /// Loads the weather again. The "Try again" button calls it.
   void _retry() {
-    // TODO 4: Start a new load: call `widget.loadWeather()` again and put
-    // the new Future in `_weather`, inside `setState`, so the line builds
-    // again and follows the new Future.
+    // A new Future is a new try. `setState` makes the line build again, and
+    // the FutureBuilder follows the new Future.
     setState(() {
-  _weather = widget.loadWeather();
-});
+      _weather = widget.loadWeather();
+    });
   }
 
   @override
@@ -56,23 +55,16 @@ class _WeatherLineState extends State<WeatherLine> {
       child: FutureBuilder<Weather>(
         future: _weather,
         builder: (context, snapshot) {
-          // TODO 3: Return the row for the state the Future is in. While
-          // `snapshot.connectionState` is `ConnectionState.waiting`, return
-          // `const WeatherLoadingRow()`. Check this first: after "Try
-          // again", the snapshot still holds the old error while the new
-          // Future is waiting. If `snapshot.hasError`, return a
-          // WeatherErrorRow with `error: snapshot.error` and
-          // `onRetry: _retry`. Otherwise the weather has arrived: return
-          // `WeatherDataRow(weather: snapshot.data!)`. Replace the `return`
-          // lines below.
-            if (snapshot.connectionState == ConnectionState.waiting) {
-  return const WeatherLoadingRow();
-}
-if (snapshot.hasError) {
-  return WeatherErrorRow(error: snapshot.error, onRetry: _retry);
-}
-return WeatherDataRow(weather: snapshot.data!);
-
+          // One row for each state of the Future. `waiting` is checked
+          // first: after "Try again", the snapshot still holds the old error
+          // while the new Future is waiting.
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const WeatherLoadingRow();
+          }
+          if (snapshot.hasError) {
+            return WeatherErrorRow(error: snapshot.error, onRetry: _retry);
+          }
+          return WeatherDataRow(weather: snapshot.data!);
         },
       ),
     );

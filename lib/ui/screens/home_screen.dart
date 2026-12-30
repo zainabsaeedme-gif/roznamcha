@@ -1,29 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../entry.dart';
-import '../entry_queries.dart';
-import '../sample_entries.dart';
-import '../weather.dart';
+import '../../data/entry.dart';
+import '../../data/sample_entries.dart';
+import '../../data/weather.dart';
+import '../../logic/entries_notifier.dart';
+import '../../logic/entry_queries.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/weather_line.dart';
-import 'add_entry_screen.dart';
 import 'entry_detail_screen.dart';
+import 'entry_form_screen.dart';
 
-/// Step 4 of Roznamcha: the home screen, now with the weather.
+/// Step 5 of Roznamcha: the home screen.
 ///
-/// It greets the user and shows the diary's entries in a list that the user
-/// can search and sort, as in step 3. A tap on an entry opens its detail
-/// screen, and the + button opens the add screen. New in step 4: a line
-/// under the greeting shows the current temperature, loaded from the
-/// internet.
+/// It greets the user, shows the current temperature, and shows the diary's
+/// entries in a list that the user can search and sort. A tap on an entry
+/// opens its detail screen, and the + button opens the form screen.
 ///
-/// It is a StatefulWidget, because it has things to remember: the entries,
-/// the search text and the chosen order.
+/// It is a StatefulWidget, because it has things to remember that belong to
+/// this screen alone: the search text and the chosen order. The entries
+/// belong to the whole app, so they live in the notifier.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.name, required this.loadWeather});
+  const HomeScreen({
+    super.key,
+    required this.name,
+    required this.notifier,
+    required this.loadWeather,
+  });
 
   /// The name from the form, given to this screen by app_flow.dart.
   final String name;
+
+  /// The object that holds the entries. This screen hands it on to the
+  /// detail screen and the form screen.
+  final EntriesNotifier notifier;
 
   /// The function that loads the weather, for the weather line.
   final WeatherLoader loadWeather;
@@ -33,45 +42,69 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // TODO 5: Refactor this screen. It still keeps its own copy of the
+  // entries, `_entries`, as it did in step 4. So it never sees what the
+  // other screens add, change or delete through the notifier. Make the
+  // notifier the only place the entries come from:
+  //   1. Delete the `_entries` field, and the import of sample_entries.dart
+  //      that only this field uses.
+  //   2. In `_buildEntries`, read `widget.notifier.entries` where the code
+  //      reads `_entries`.
+  //   3. In `build`, wrap the call `_buildEntries()` in a
+  //      `ListenableBuilder` whose `listenable` is `widget.notifier`, as
+  //      entry_detail_screen.dart does, so the list builds again when the
+  //      notifier tells its listeners.
+  // Nothing else on the screen changes: the search, the sort, the weather
+  // line and the + button work as before.
   // The state. `[...sampleEntries]` copies the sample data into a new list
-  // that this screen owns and may add to (`_openAddEntry` does).
+  // that this screen owns.
   final List<Entry> _entries = [...sampleEntries];
   String _query = '';
   SortOrder _order = SortOrder.newestFirst;
 
   /// Opens the detail screen for [entry].
   void _openEntry(Entry entry) {
-    // Data forward: the detail screen gets the entry through its
-    // constructor, inside the route's `builder`.
+    // The detail screen gets the notifier and the entry's id through its
+    // constructor, inside the route's `builder`. It gets the id, not the
+    // entry: it asks the notifier for the entry each time it builds.
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (context) => EntryDetailScreen(entry: entry),
+        builder: (context) =>
+            EntryDetailScreen(notifier: widget.notifier, entryId: entry.id),
       ),
     );
   }
 
-  /// Opens the add screen.
+  /// Opens the form screen, empty, for a new entry.
   void _openAddEntry() {
-    // Data back: the add screen gets a callback, `onSave`, and calls it with
-    // the new entry. `setState` makes the list build again with the entry
-    // in it.
+    // No callback comes back from the form screen any more. It gets the
+    // notifier, and tells the notifier about the new entry.
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (context) => AddEntryScreen(
-          onSave: (entry) {
-            setState(() {
-              _entries.add(entry);
-            });
-          },
-        ),
+        builder: (context) => EntryFormScreen(notifier: widget.notifier),
       ),
     );
   }
 
-  /// Builds the part of the screen that shows the [visible] entries.
-  Widget _buildList(List<Entry> visible) {
+  /// Builds the part of the screen under the search field: the entries that
+  /// match the search, in the chosen order, or a message when none does.
+  Widget _buildEntries() {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    // The list on the screen is not stored: every build computes it. Search
+    // first, then sort what is left. The entries themselves never change
+    // order.
+    final visible = sortEntries(searchEntries(_entries, _query), _order);
+    if (visible.isEmpty) {
+      return Center(
+        child: Text(
+          'No entries match your search.',
+          style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
+        ),
+      );
+    }
     // ListView.builder builds a row only when it is about to appear. Flutter
     // calls `itemBuilder` with the index of each row it needs. The padding
     // at the bottom leaves room for the + button.
@@ -89,10 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    // The list on the screen is not stored: every build computes it from the
-    // state. Search first, then sort what is left. `_entries` itself never
-    // changes order.
-    final visible = sortEntries(searchEntries(_entries, _query), _order);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Roznamcha'),
@@ -171,18 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           // Expanded gives the list all the height that is left. A list that
           // scrolls needs to know its height.
-          Expanded(
-            child: visible.isEmpty
-                ? Center(
-                    child: Text(
-                      'No entries match your search.',
-                      style: text.bodyLarge?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  )
-                : _buildList(visible),
-          ),
+          Expanded(child: _buildEntries()),
         ],
       ),
       // The round button that floats over the list, bottom right.

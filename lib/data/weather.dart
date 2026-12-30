@@ -20,20 +20,15 @@ class Weather {
   /// }
   /// ```
   factory Weather.fromJson(Map<String, dynamic> json) {
-    // TODO 1: Read the two values out of the nested maps. `json['current']`
-    // is a map inside the map: tell Dart so with `as Map<String, dynamic>`,
-    // and keep it in a local variable. Do the same for
-    // `json['current_units']`. Then return a Weather. Its `temperature` is
-    // the first map's `temperature_2m`, as a `num` turned into a double with
-    // `.toDouble()`: a JSON number can be 20 or 19.9. Its `unit` is the
-    // second map's `temperature_2m`, as a `String`. Replace the `return`
-    // line below.
+    // Two maps inside the map, each told to Dart with a cast. The
+    // temperature is cast to `num` first, and then turned into a double: a
+    // JSON number can be 20 or 19.9.
     final current = json['current'] as Map<String, dynamic>;
-final units = json['current_units'] as Map<String, dynamic>;
-return Weather(
-  temperature: (current['temperature_2m'] as num).toDouble(),
-  unit: units['temperature_2m'] as String,
-);
+    final units = json['current_units'] as Map<String, dynamic>;
+    return Weather(
+      temperature: (current['temperature_2m'] as num).toDouble(),
+      unit: units['temperature_2m'] as String,
+    );
   }
 
   /// The air temperature, such as 19.9.
