@@ -17,3 +17,12 @@ Entry 1 is required this week. Step 8 of the handout tells you what to do.
 - **What was wrong or missing, and how I found it:**
 - **What I changed:**
 - **One thing I learned:**
+## Week 7
+Entry 1 is required this week. Step 9 of the handout tells you what to do.
+
+### Entry 1: a refactor, reviewed as a diff
+- **The prompt (or a summary of it):**
+- **What the AI produced:**
+- **What was wrong or missing, and how I found it:**
+- **What I changed:**
+- **One thing I learned:**

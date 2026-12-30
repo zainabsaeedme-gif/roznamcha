@@ -19,6 +19,7 @@ class EntriesNotifier extends ChangeNotifier {
     // `_repository.load()`, and put them all in `_entries` with `addAll`.
     // No `notifyListeners()` here: nobody can listen yet, because the object
     // is still being made.
+    _entries.addAll(_repository.load());
   }
 
   // Where the entries are kept. The notifier asks it once, for the entries
@@ -35,7 +36,7 @@ class EntriesNotifier extends ChangeNotifier {
     // to it, and no listener would be told. Return
     // `List.unmodifiable(_entries)`, a copy that refuses every change.
     // Replace the `return` line below.
-    return _entries;
+    return List.unmodifiable(_entries);
   }
 
   /// The entry with this [id], or null when no entry has it.
@@ -75,6 +76,13 @@ class EntriesNotifier extends ChangeNotifier {
     // when no entry has that id: then `return`, and change nothing.
     // Otherwise put `changed` at that index of `_entries`, and do steps 2
     // and 3 as `add` does: save, then tell the listeners.
+    final index = _entries.indexWhere((entry) => entry.id == changed.id);
+if (index == -1) {
+  return;
+}
+_entries[index] = changed;
+_repository.save(_entries);
+notifyListeners();
   }
 
   /// Removes the entry with this [id].
@@ -82,6 +90,9 @@ class EntriesNotifier extends ChangeNotifier {
     // TODO 4: Remove the entry with
     // `_entries.removeWhere((entry) => entry.id == id)`. Then do steps 2 and
     // 3 as `add` does: save, then tell the listeners.
+    _entries.removeWhere((entry) => entry.id == id);
+_repository.save(_entries);
+notifyListeners();
   }
 
   /// The next free id: one more than the largest id in use, or 1 for the
