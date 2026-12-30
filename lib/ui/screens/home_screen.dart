@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/entry.dart';
-import '../../data/sample_entries.dart';
+
 import '../../data/weather.dart';
 import '../../logic/entries_notifier.dart';
 import '../../logic/entry_queries.dart';
@@ -56,9 +56,6 @@ class _HomeScreenState extends State<HomeScreen> {
   //      notifier tells its listeners.
   // Nothing else on the screen changes: the search, the sort, the weather
   // line and the + button work as before.
-  // The state. `[...sampleEntries]` copies the sample data into a new list
-  // that this screen owns.
-  final List<Entry> _entries = [...sampleEntries];
   String _query = '';
   SortOrder _order = SortOrder.newestFirst;
 
@@ -96,7 +93,10 @@ class _HomeScreenState extends State<HomeScreen> {
     // The list on the screen is not stored: every build computes it. Search
     // first, then sort what is left. The entries themselves never change
     // order.
-    final visible = sortEntries(searchEntries(_entries, _query), _order);
+    final visible = sortEntries(
+      searchEntries(widget.notifier.entries, _query),
+      _order,
+    );
     if (visible.isEmpty) {
       return Center(
         child: Text(
@@ -200,7 +200,14 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           // Expanded gives the list all the height that is left. A list that
           // scrolls needs to know its height.
-          Expanded(child: _buildEntries()),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: widget.notifier,
+              builder: (context, child) {
+                return _buildEntries();
+              },
+            ),
+          ),
         ],
       ),
       // The round button that floats over the list, bottom right.
