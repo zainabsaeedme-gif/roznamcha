@@ -24,7 +24,6 @@ Entry 1 is required this week. Step 9 of the handout tells you what to do.
 - **The prompt (or a summary of it):**
 I asked AI to guide me step by step through TODO 5.
 - **What the AI produced:**
-I did not get any error or red line. All tests passed, and the git diff shows the list is now inside a ListenableBuilder.
 - It explained the refactor in small steps (use the notifier's entries and wrap the list in a ListenableBuilder), and I typed the code myself.
 - **What was wrong or missing, and how I found it:**
 - I did not get any error or red line. All tests passed, and the git diff shows the list is now inside a ListenableBuilder.
